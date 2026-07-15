@@ -1,4 +1,4 @@
-<Czasomierz>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -26,8 +26,15 @@ body{
     margin-bottom:20px;
 }
 
-button{
+input{
+    width:80px;
     font-size:22px;
+    text-align:center;
+    margin:10px;
+}
+
+button{
+    font-size:20px;
     margin:5px;
     padding:10px 18px;
     border:none;
@@ -40,20 +47,29 @@ button{
 <body>
 
 <div class="container">
-    <div id="timer">00:45</div>
 
-    <button onclick="minus()">-</button>
-    <button onclick="plus()">+</button>
-    <br>
+<div id="timer">00:45</div>
 
-    <button onclick="start()">Start</button>
-    <button onclick="pause()">Pauza</button>
-    <button onclick="reset()">Reset</button>
+<input id="customTime" type="number" min="1" value="45">
+<button onclick="setTime()">Ustaw</button>
+
+<br>
+
+<button onclick="minus()">-</button>
+<button onclick="plus()">+</button>
+
+<br>
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pauza</button>
+<button onclick="reset()">Reset</button>
+
 </div>
 
 <script>
 
-let seconds = 45;
+let defaultTime = 45;
+let seconds = defaultTime;
 let interval = null;
 
 function update(){
@@ -61,47 +77,88 @@ function update(){
     let s = seconds%60;
 
     document.getElementById("timer").textContent =
-        String(m).padStart(2,"0")+":"+
-        String(s).padStart(2,"0");
+    String(m).padStart(2,"0")+":"+
+    String(s).padStart(2,"0");
+}
+
+function beep(){
+
+    const audio = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+    audio.play();
+
 }
 
 function start(){
+
     if(interval) return;
 
     interval = setInterval(function(){
 
         if(seconds>0){
+
             seconds--;
             update();
+
         }else{
-            clearInterval(interval);
-            interval=null;
+
+            pause();
+            beep();
+
         }
 
     },1000);
+
 }
 
 function pause(){
+
     clearInterval(interval);
-    interval=null;
+    interval = null;
+
 }
 
 function reset(){
+
     pause();
-    seconds=45;
+    seconds = defaultTime;
     update();
+
 }
 
 function plus(){
+
     seconds++;
+    defaultTime = seconds;
+    document.getElementById("customTime").value = seconds;
     update();
+
 }
 
 function minus(){
-    if(seconds>0){
+
+    if(seconds>1){
+
         seconds--;
+        defaultTime = seconds;
+        document.getElementById("customTime").value = seconds;
         update();
+
     }
+
+}
+
+function setTime(){
+
+    let value = parseInt(document.getElementById("customTime").value);
+
+    if(value>0){
+
+        defaultTime = value;
+        seconds = value;
+        update();
+
+    }
+
 }
 
 update();
